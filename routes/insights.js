@@ -47,6 +47,15 @@ router.get('/', async (req, res) => {
             } else if (sub.billing_cycle === 'quarterly') {
                 monthlyCost = amt / 3;
                 yearlyCost = amt * 4;
+            } else if (sub.billing_cycle === '2 yearly') {
+                monthlyCost = amt / 24;
+                yearlyCost = amt / 2;
+            } else if (sub.billing_cycle === '3 yearly') {
+                monthlyCost = amt / 36;
+                yearlyCost = amt / 3;
+            } else if (sub.billing_cycle === '5 yearly') {
+                monthlyCost = amt / 60;
+                yearlyCost = amt / 5;
             }
 
             totalMonthly += monthlyCost;
