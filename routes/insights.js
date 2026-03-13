@@ -15,7 +15,7 @@ router.get('/', async (req, res) => {
         // Assuming amount is per billing_cycle.
         // Monthly cycle = amount/month, yearly = amount*12/year. etc.
         // Actually Monthly = amount * 1, Yearly = amount / 12 for monthly cost.
-        const subsQuery = await db.query('SELECT amount, billing_cycle, category, status, next_billing_date, trial_end_date FROM sm_subscriptions WHERE user_id = $1 AND status = $2', [userId, 'active']);
+        const subsQuery = await db.query('SELECT name, amount, billing_cycle, category, status, next_billing_date, trial_end_date FROM sm_subscriptions WHERE user_id = $1 AND status = $2', [userId, 'active']);
         const subs = subsQuery.rows;
 
         let totalMonthly = 0;
@@ -72,6 +72,10 @@ router.get('/', async (req, res) => {
                 }
             }
         });
+
+        // Sort upcomingRenewals and trialEndingSoon by date (nearest first)
+        upcomingRenewals.sort((a, b) => new Date(a.next_billing_date) - new Date(b.next_billing_date));
+        trialEndingSoon.sort((a, b) => new Date(a.trial_end_date) - new Date(b.trial_end_date));
 
         res.json({
             totalMonthlyCost: totalMonthly.toFixed(2),
